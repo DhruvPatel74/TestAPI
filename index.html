@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renter Export API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a69bd 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .api-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .api-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input[type="text"], input[type="url"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="text"]:focus, input[type="url"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .download-link {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        
+        .download-link:hover {
+            background: #218838;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .info-box h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+        
+        .info-box ul {
+            margin-left: 20px;
+        }
+        
+        .info-box li {
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        .endpoint {
+            background: #f1f3f4;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Renter Export API Tester</h1>
+            <p>Test your renter data export functionality</p>
+        </div>
+        
+        <div class="content">
+            <div class="info-box">
+                <h4>📋 What this tool does:</h4>
+                <ul>
+                    <li>Tests your renter export API endpoint</li>
+                    <li>Downloads Excel file with all renter data</li>
+                    <li>Shows request/response details</li>
+                    <li>Handles authentication if needed</li>
+                </ul>
+            </div>
+            
+            <div class="api-section">
+                <h3>🔧 API Configuration</h3>
+                
+                <div class="form-group">
+                    <label for="baseUrl">Base URL:</label>
+                    <input type="url" id="baseUrl" value="http://localhost:3000" placeholder="http://localhost:3000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="endpoint">Export Endpoint:</label>
+                    <input type="text" id="endpoint" value="/api/renters/export/all" placeholder="/api/renters/export/all">
+                    <div class="endpoint">Full URL: <span id="fullUrl">http://localhost:3000/api/renters/export/all</span></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="authToken">Authorization Token (if required):</label>
+                    <input type="text" id="authToken" placeholder="Bearer your-token-here (optional)">
+                </div>
+                
+                <button class="btn" onclick="exportAllRenters()" id="exportBtn">
+                    📊 Export All Renters Data
+                </button>
+                
+                <div id="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update full URL when inputs change
+        function updateFullUrl() {
+            const baseUrl = document.getElementById('baseUrl').value.replace(/\/$/, '');
+            const endpoint = document.getElementById('endpoint').value;
+            const fullUrl = baseUrl + endpoint;
+            document.getElementById('fullUrl').textContent = fullUrl;
+        }
+        
+        document.getElementById('baseUrl').addEventListener('input', updateFullUrl);
+        document.getElementById('endpoint').addEventListener('input', updateFullUrl);
+        
+        async function exportAllRenters() {
+            const resultDiv = document.getElementById('result');
+            const exportBtn = document.getElementById('exportBtn');
+            const baseUrl = document.getElementById('baseUrl').value.replace(/\/$/, '');
+            const endpoint = document.getElementById('endpoint').value;
+            const authToken = document.getElementById('authToken').value.trim();
+            const fullUrl = baseUrl + endpoint;
+            
+            // Disable button and show loading
+            exportBtn.disabled = true;
+            exportBtn.innerHTML = '<span class="spinner"></span>Exporting...';
+            
+            resultDiv.className = 'result loading';
+            resultDiv.textContent = '🔄 Initiating export request...\n\nURL: ' + fullUrl;
+            
+            try {
+                // Prepare headers
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                
+                if (authToken) {
+                    headers['Authorization'] = authToken.startsWith('Bearer ') ? authToken : `Bearer ${authToken}`;
+                }
+                
+                resultDiv.textContent += '\n📤 Sending request with headers:\n' + JSON.stringify(headers, null, 2);
+                
+                const response = await fetch(fullUrl, {
+                    method: 'GET',
+                    headers: headers
+                });
+                
+                resultDiv.textContent += `\n\n📥 Response received:\nStatus: ${response.status} ${response.statusText}`;
+                
+                if (response.ok) {
+                    // Check if it's an Excel file
+                    const contentType = response.headers.get('content-type');
+                    const contentDisposition = response.headers.get('content-disposition');
+                    
+                    if (contentType && contentType.includes('spreadsheet')) {
+                        // It's an Excel file, download it
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        
+                        // Extract filename from content-disposition header
+                        let filename = 'all_renters_data.xlsx';
+                        if (contentDisposition) {
+                            const filenameMatch = contentDisposition.match(/filename=(.+)/);
+                            if (filenameMatch) {
+                                filename = filenameMatch[1].replace(/"/g, '');
+                            }
+                        }
+                        
+                        // Create download link
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        window.URL.revokeObjectURL(url);
+                        
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = `✅ Export successful!\n\nFile: ${filename}\nSize: ${(blob.size / 1024 / 1024).toFixed(2)} MB\n\n📁 File downloaded automatically!\n\nResponse Headers:\n${Array.from(response.headers.entries()).map(([key, value]) => `${key}: ${value}`).join('\n')}`;
+                    } else {
+                        // Not an Excel file, show response text
+                        const responseText = await response.text();
+                        resultDiv.className = 'result success';
+                        resultDiv.textContent = `✅ Request successful but unexpected content type!\n\nContent-Type: ${contentType}\n\nResponse:\n${responseText}`;
+                    }
+                } else {
+                    // Error response
+                    const errorText = await response.text();
+                    let errorMessage;
+                    
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        errorMessage = JSON.stringify(errorJson, null, 2);
+                    } catch (e) {
+                        errorMessage = errorText;
+                    }
+                    
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Export failed!\n\nStatus: ${response.status} ${response.statusText}\n\nError Response:\n${errorMessage}`;
+                }
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Request failed!\n\nError: ${error.message}\n\nPossible issues:\n- Server is not running\n- CORS policy blocking request\n- Network connectivity issue\n- Invalid URL\n\nTip: Check browser console for more details`;
+                console.error('Export error:', error);
+            } finally {
+                // Re-enable button
+                exportBtn.disabled = false;
+                exportBtn.innerHTML = '📊 Export All Renters Data';
+            }
+        }
+        
+        // Initialize full URL display
+        updateFullUrl();
+        
+        // Test connection on page load
+        window.addEventListener('load', function() {
+            console.log('🚀 Renter Export API Tester loaded');
+            console.log('Ready to test your export API!');
+        });
+    </script>
+</body>
+</html>
